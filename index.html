@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anney Inspired Perfume Ordering Portal</title>
+<style>
+body {font-family: Arial, sans-serif; margin:0; background:#fff4fb; color:#222;}
+header {background:linear-gradient(135deg,#e84393,#ff9f43); color:white; padding:28px 20px; text-align:center;}
+.container {max-width:900px; margin:25px auto; background:white; padding:25px; border-radius:18px; box-shadow:0 8px 25px rgba(0,0,0,.08);}
+label {font-weight:bold; display:block; margin-top:15px;}
+input, select, textarea {width:100%; padding:12px; margin-top:6px; border:1px solid #ccc; border-radius:10px; font-size:15px; box-sizing:border-box;}
+.row {display:grid; grid-template-columns:1fr 1fr; gap:15px;}
+.price-box {margin-top:20px; background:#fce4f2; padding:18px; border-radius:12px; font-size:18px; font-weight:bold;}
+.payment-box {background:#f7f7f7; padding:15px; border-radius:12px; margin-top:10px;}
+button {background:#e84393; color:white; border:none; padding:15px; width:100%; border-radius:12px; margin-top:25px; font-size:17px; font-weight:bold; cursor:pointer;}
+.qr-placeholder {border:2px dashed #aaa; padding:30px; text-align:center; border-radius:12px; color:#777; margin-top:10px;}
+.note {font-size:13px; color:#555; margin-top:10px;}
+.helper-text {font-size:13px; color:#666; margin-top:6px;}
+@media(max-width:700px) {.row {grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header>
+<h1>Anney Inspired Perfume</h1>
+<p>Ordering Portal</p>
+</header>
+
+<div class="container">
+<h2>Customer Order Form</h2>
+
+<form onsubmit="submitOrder(event)">
+<div class="row">
+<div>
+<label>Customer Name</label>
+<input type="text" id="customerName" required>
+</div>
+<div>
+<label>Contact Number</label>
+<input type="text" id="contactNumber" required>
+</div>
+</div>
+
+<label>Delivery Address</label>
+<textarea id="address" rows="3" required></textarea>
+
+<div class="row">
+<div>
+<label>Perfume Name</label>
+<select id="perfumeName" onchange="updateScentInspiration()" required>
+<option value="">Select perfume</option>
+<option>Amethyst</option>
+<option>Baby Powder</option>
+<option>Cucumber Melon</option>
+<option>Blooming Bouquet</option>
+<option>Chocolate Vanilla</option>
+<option>Clouds & Cream</option>
+<option>Gentleman</option>
+<option>Lady Boss</option>
+<option>Meow</option>
+<option>Milky Vanilla Melt</option>
+<option>Moved On</option>
+<option>Play Boy</option>
+<option>Strawberry Bubblegum</option>
+<option>Sexy Vanilla</option>
+<option>Velvet Vanilla</option>
+<option>All Eyes On Me</option>
+<option>Dream of Me</option>
+<option>Deline</option>
+<option>Floral Bomb</option>
+<option>Elizabeth</option>
+<option>Gentlewoman</option>
+<option>Girl Powder</option>
+<option>Party Night</option>
+<option>One</option>
+<option>Slay in Pink</option>
+<option>Sweet Seductive</option>
+<option>Invictus</option>
+<option>Sports</option>
+<option>Shining Eclat</option>
+<option>Gingham</option>
+<option>Happy Men</option>
+<option>Savage Freshness</option>
+<option>Sweet Sugar Candy</option>
+<option>Meet me in Paris</option>
+<option>Alpha Men</option>
+<option>Let's Get Wild</option>
+<option>Who's That Girl?</option>
+<option>Love Myself</option>
+<option>Ocean Blue</option>
+<option>Island Girl</option>
+<option>Got the Charm</option>
+<option>The Boss</option>
+<option>Love Magnet</option>
+<option>Dapper</option>
+<option>Heartthrob</option>
+<option>Pink Chiffon Cake</option>
+<option>Luna</option>
+<option>Baccarat</option>
+<option>Valentina</option>
+<option>Very Good Girl</option>
+<option value="Others">Others (Not on the List)</option>
+</select>
+</div>
+<div>
+<label>Size</label>
+<select id="size" onchange="calculateTotal()" required>
+<option value="">Select size</option>
+<option value="30ml">30ml - ₱170</option>
+<option value="85ml">85ml - ₱260</option>
+</select>
+</div>
+</div>
+
+<div class="row">
+<div>
+<label>Scent Inspiration</label>
+<input type="text" id="scentInspiration" placeholder="Auto-filled based on selected perfume" readonly>
+</div>
+<div id="otherPerfumeDiv" style="display:none;">
+<label>Other Perfume / Scent Request</label>
+<input type="text" id="otherPerfume" placeholder="Please type your preferred perfume or scent">
+<div class="helper-text">Use this field if your preferred scent is not available on the list.</div>
+</div>
+</div>
+
+<div class="row">
+<div>
+<label>Quantity</label>
+<input type="number" id="quantity" value="1" min="1" onchange="calculateTotal()" required>
+</div>
+<div>
+<label>Payment Method</label>
+<select id="paymentMethod" onchange="showPaymentDetails()" required>
+<option value="">Select payment method</option>
+<option value="Bank Transfer">Bank Transfer</option>
+<option value="GCash">GCash</option>
+<option value="QR Payment">QR Payment</option>
+</select>
+</div>
+</div>
+
+<div class="price-box">Total Amount: ₱<span id="totalAmount">0</span></div>
+
+<div id="paymentDetails" class="payment-box">
+Please select a payment method to view payment details.
+</div>
+
+<label>Payment Reference Number</label>
+<input type="text" id="paymentReference" placeholder="GCash Ref No. / Bank Ref No.">
+
+<label>Remarks / Special Request</label>
+<textarea id="remarks" rows="3"></textarea>
+
+<button type="submit">Submit Order</button>
+
+<div style="margin-top:25px; background:#fff8e7; padding:18px; border-radius:12px; border:1px solid #f5c16c;">
+<h3 style="margin-top:0; color:#d35400;">Order Reminders</h3>
+<ul style="padding-left:20px; line-height:1.8;">
+<li>Orders will only be processed once payment confirmation has been received.</li>
+<li>Please ensure that all order details are correct before submitting.</li>
+<li>Processing time may take 1–2 business days depending on order volume.</li>
+<li>For pre-order items, estimated arrival dates may vary.</li>
+<li>Customers will receive an update once the order has been confirmed and prepared for shipment or meet-up.</li>
+<li>Strictly no cancellation once the order has been processed.</li>
+<li>Please keep a copy of your payment receipt for verification purposes.</li>
+</ul>
+</div>
+
+</form>
+</div>
+
+<script>
+
+const perfumeData = {
+  "Amethyst": "Bvlgari Omnia Amethyst",
+  "Baby Powder": "Johnson's Baby Cologne",
+  "Cucumber Melon": "BBW Cucumber Melon",
+  "Blooming Bouquet": "Miss Dior Blooming Bouquet",
+  "Chocolate Vanilla": "Vanille Chocolate",
+  "Clouds & Cream": "AG Clouds",
+  "Gentleman": "Versace Eros Men",
+  "Lady Boss": "Kim Kardashian Gold",
+  "Meow": "Katy Perry Meow",
+  "Milky Vanilla Melt": "BBW Warm Vanilla Sugar",
+  "Moved On": "Coco Chanel",
+  "Play Boy": "Lacoste Red",
+  "Strawberry Bubblegum": "VS Strawberry & Champagne",
+  "Sexy Vanilla": "Vanilla Lace",
+  "Velvet Vanilla": "VS Velvet Petals",
+  "All Eyes On Me": "Incanto Shine",
+  "Dream of Me": "BBW Dark Kiss",
+  "Deline": "Delina",
+  "Floral Bomb": "Flower Bomb",
+  "Elizabeth": "Elizabeth Arden Green Tea",
+  "Gentlewoman": "Versace Eros Women",
+  "Girl Powder": "YSL Opium",
+  "Party Night": "BBW Into The Night",
+  "One": "Calvin Klein One",
+  "Slay in Pink": "Lacoste Touch of Pink",
+  "Sweet Seductive": "VS Pure Seduction",
+  "Invictus": "Paco Rabanne Invictus",
+  "Sports": "Polo Sports",
+  "Shining Eclat": "Eclat by Lanvin",
+  "Gingham": "BBW Gingham",
+  "Happy Men": "Clinique Happy Men",
+  "Savage Freshness": "Sauvage Dior",
+  "Sweet Sugar Candy": "AG Sweet Like Candy",
+  "Meet me in Paris": "Paris Hilton",
+  "Alpha Men": "Lacoste Black",
+  "Let's Get Wild": "Wild Scarlet",
+  "Who's That Girl?": "Guess Woman",
+  "Love Myself": "Thank U Next",
+  "Ocean Blue": "Aqua De Gio",
+  "Island Girl": "Amber Romance",
+  "Got the Charm": "Incanto Charm",
+  "The Boss": "Hugo Boss",
+  "Love Magnet": "Fahrenheit",
+  "Dapper": "Drakkar",
+  "Heartthrob": "Issey Miyake L'eau D'Issey",
+  "Pink Chiffon Cake": "BBW Pink Chiffon",
+  "Luna": "Luna Penhaligon",
+  "Baccarat": "Baccarat Rouge",
+  "Valentina": "Valaya",
+  "Very Good Girl": "Good Girl Gold"
+};
+
+function updateScentInspiration() {
+  const perfumeName = document.getElementById("perfumeName").value;
+  const scentField = document.getElementById("scentInspiration");
+  const otherDiv = document.getElementById("otherPerfumeDiv");
+  const otherPerfume = document.getElementById("otherPerfume");
+
+  if (perfumeName === "Others") {
+    scentField.value = "";
+    otherDiv.style.display = "block";
+    otherPerfume.required = true;
+  } else {
+    scentField.value = perfumeData[perfumeName] || "";
+    otherDiv.style.display = "none";
+    otherPerfume.required = false;
+    otherPerfume.value = "";
+  }
+}
+
+function calculateTotal() {
+  const size = document.getElementById("size").value;
+  const qty = Number(document.getElementById("quantity").value) || 0;
+  let price = 0;
+  if (size === "30ml") price = 170;
+  if (size === "85ml") price = 260;
+  document.getElementById("totalAmount").innerText = price * qty;
+}
+
+function showPaymentDetails() {
+  const method = document.getElementById("paymentMethod").value;
+  const box = document.getElementById("paymentDetails");
+  
+if (method === "Bank Transfer") {
+    box.innerHTML = `
+      <strong>Bank Transfer Details</strong><br><br>
+      Bank Name: UNIONBANK OF THE PHILIPPINES<br>
+      Account Name: ROLLY D MANAOG<br>
+      Account Number: 109660842373<br><br>
+      Please send your proof/reference number after payment.
+    `;
+  } else if (method === "GCash") {
+    box.innerHTML = `
+      <strong>GCash Payment Details</strong><br><br>
+      GCash Name: ROLLY D MANAOG<br>
+      Kindly scan the QR code below or use your registered GCash number.<br><br>
+      <a href="https://drive.google.com/file/d/1_83pmsVi-fA0VQ5lYYkkuOJV2cF8YU4E/view?usp=sharing" target="_blank">
+      View GCash QR Code
+      </a><br><br>
+      Please enter your GCash reference number above.
+    `;
+  } else if (method === "QR Payment") {
+    box.innerHTML = `
+      <strong>QR Payment</strong><br><br>
+      <a href="https://drive.google.com/file/d/1_83pmsVi-fA0VQ5lYYkkuOJV2cF8YU4E/view?usp=sharing" target="_blank">
+      View QR Payment Image
+      </a><br><br>
+      Please enter your payment reference number above.
+    `;
+} else {
+    box.innerHTML = "Please select a payment method to view payment details.";
+  }
+}
+
+function submitOrder(event) {
+  event.preventDefault();
+
+  const orderData = {
+    customerName: document.getElementById("customerName").value,
+    contactNumber: document.getElementById("contactNumber").value,
+    address: document.getElementById("address").value,
+    perfumeName: document.getElementById("perfumeName").value,
+    scentInspiration: document.getElementById("scentInspiration").value,
+    otherPerfume: document.getElementById("otherPerfume").value,
+    size: document.getElementById("size").value,
+    quantity: document.getElementById("quantity").value,
+    totalAmount: document.getElementById("totalAmount").innerText,
+    paymentMethod: document.getElementById("paymentMethod").value,
+    paymentReference: document.getElementById("paymentReference").value,
+    remarks: document.getElementById("remarks").value
+  };
+
+  alert("Order submitted! Scent inspiration and other perfume request are included.");
+  console.log(orderData);
+}
+</script>
+</body>
+</html>
